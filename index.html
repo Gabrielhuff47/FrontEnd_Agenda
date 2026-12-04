@@ -1,142 +1,99 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Agenda Automatizada – Agendamentos</title>
-  <link rel="stylesheet" href="css/styles.css">
-</head>
-<body>
-  <header class="topo">
-    <div class="topo__marca">
-      <h1>Agenda Automatizada</h1>
-      <p>Agendamento de serviços para microempreendedores</p>
-    </div>
-    <div class="topo__status">
-      <span id="usuario-logado" class="usuario" hidden></span>
-      <button id="btn-abrir-login" type="button" class="btn btn--secundario">Entrar</button>
-      <button id="btn-sair" type="button" class="btn btn--secundario" hidden>Sair</button>
-    </div>
-  </header>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ESPAÇO UNNA | Agendamento Online</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="js/util.js" defer></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/agendar.js" defer></script>
+  </head>
+  <body>
+    <main class="container">
+      <header class="cabecalho">
+        <h1 class="logo">Espaço <span>Unna</span></h1>
+        <p class="subtitulo">Agendamento online</p>
+      </header>
 
-  <nav class="abas" aria-label="Seções">
-    <button type="button" class="aba aba--ativa" data-alvo="secao-agendar">Agendar horário</button>
-    <button type="button" class="aba" data-alvo="secao-consultar">Consultar agendamento</button>
-    <button type="button" class="aba" data-alvo="secao-servico">Cadastrar serviço</button>
-  </nav>
+      <nav class="menu" aria-label="Navegação principal">
+        <a href="index.html" class="aba ativo">Agendar horário</a>
+        <a href="consultar.html" class="aba">Consultar Agenda</a>
+        <a href="cadastrar.html" class="aba">Cadastrar serviço</a>
+      </nav>
 
-  <main>
+      <h2 class="titulo">Agende seu horário</h2>
 
-    <section id="secao-agendar" class="painel" aria-labelledby="titulo-agendar">
-      <h2 id="titulo-agendar">Agendar horário</h2>
+      <ol class="passos">
+        <li class="passo"><span>1.</span> Escolha o Profissional</li>
+        <li class="passo"><span>2.</span> Selecione o Serviço</li>
+        <li class="passo"><span>3.</span> Defina Data e Hora</li>
+      </ol>
 
-      <form id="form-profissional" class="linha">
-        <label class="campo campo--curto">
-          <span>Profissional</span>
-          <input id="id-profissional" type="number" min="1" value="1" required>
-        </label>
+      <form class="formulario" id="form-agendamento" action="#" novalidate>
+        <!-- PASSO 1: profissionais (carregados da API) -->
+        <fieldset class="bloco bloco-profissional" id="bloco-profissional">
+          <legend>1. Escolha o Profissional</legend>
+          <p class="vazio">Carregando profissionais...</p>
+        </fieldset>
+
+        <!-- PASSO 2: serviços do profissional escolhido -->
+        <fieldset class="bloco bloco-servico" id="bloco-servico">
+          <legend>2. Selecione o Serviço</legend>
+          <p class="vazio">Escolha um profissional para ver os serviços.</p>
+        </fieldset>
+
+        <!-- PASSO 3: data e hora -->
+        <fieldset class="bloco bloco-data">
+          <legend>3. Defina Data e Hora</legend>
+          <div class="mes">
+            <button type="button" class="seta" id="mes-anterior" aria-label="Mês anterior">&lsaquo;</button>
+            <strong id="mes-atual"></strong>
+            <button type="button" class="seta" id="mes-proximo" aria-label="Próximo mês">&rsaquo;</button>
+          </div>
+          <div class="calendario" id="calendario"></div>
+          <p class="vazio aviso-calendario" id="aviso-calendario"></p>
+
+          <!-- só aparece depois de escolher um dia -->
+          <div id="bloco-horarios" hidden>
+            <h3 class="subtitulo-bloco">Horários Disponíveis</h3>
+            <div class="horarios" id="horarios"></div>
+          </div>
+        </fieldset>
+
+        <!-- DADOS DO CLIENTE -->
+        <fieldset class="bloco bloco-cliente">
+          <legend>Seus dados</legend>
+          <div class="campos-cliente">
+            <div class="campo">
+              <label for="nome-cliente">Nome</label>
+              <input type="text" id="nome-cliente" name="nome" maxlength="60" autocomplete="name" />
+            </div>
+            <div class="campo">
+              <label for="telefone-cliente">Telefone</label>
+              <input type="tel" id="telefone-cliente" name="telefone" placeholder="(00) 00000-0000" autocomplete="tel" />
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- RESUMO -->
+        <aside class="resumo">
+          <h3>Resumo do Agendamento</h3>
+          <dl>
+            <dt>Profissional</dt><dd id="resumo-profissional">—</dd>
+            <dt>Serviço</dt><dd id="resumo-servico">—</dd>
+            <dt>Data</dt><dd id="resumo-data">—</dd>
+            <dt>Horário</dt><dd id="resumo-horario">—</dd>
+          </dl>
+          <p class="total"><span>Total</span><strong id="resumo-total">R$ 0,00</strong></p>
+        </aside>
+
+        <p class="mensagem" id="mensagem" role="status" hidden></p>
+
+        <button type="submit" class="botao" id="botao-confirmar">Confirmar agendamento</button>
       </form>
-
-      <div id="msg-servicos" class="msg" role="status" hidden></div>
-
-      <h3>1. Escolha o serviço</h3>
-      <ul id="lista-servicos" class="cards" aria-live="polite"></ul>
-
-      <h3>2. Escolha a data</h3>
-      <form id="form-disponibilidade" class="linha">
-        <label class="campo campo--curto">
-          <span>Data</span>
-          <input id="data-agendamento" type="date" required>
-        </label>
-        <button type="submit" class="btn" id="btn-ver-horarios">Ver horários disponíveis</button>
-      </form>
-
-      <div id="msg-horarios" class="msg" role="status" hidden></div>
-      <ul id="lista-horarios" class="slots" aria-live="polite"></ul>
-
-      <h3>3. Seus dados</h3>
-      <form id="form-agendamento">
-        <div class="linha">
-          <label class="campo">
-            <span>Nome</span>
-            <input id="nome-cliente" type="text" autocomplete="name" required>
-          </label>
-          <label class="campo">
-            <span>Telefone (com DDD)</span>
-            <input id="telefone-cliente" type="tel" autocomplete="tel" placeholder="(51) 99999-9999" required>
-          </label>
-        </div>
-        <p id="resumo-escolha" class="resumo" hidden></p>
-        <button type="submit" class="btn btn--principal" id="btn-confirmar">Confirmar agendamento</button>
-      </form>
-
-      <div id="msg-agendamento" class="msg" role="status" hidden></div>
-    </section>
-
-    <section id="secao-consultar" class="painel" aria-labelledby="titulo-consultar" hidden>
-      <h2 id="titulo-consultar">Consultar agendamento</h2>
-      <form id="form-consulta" class="linha">
-        <label class="campo campo--curto">
-          <span>Número do agendamento</span>
-          <input id="id-agendamento" type="number" min="1" required>
-        </label>
-        <button type="submit" class="btn">Buscar</button>
-      </form>
-      <div id="msg-consulta" class="msg" role="status" hidden></div>
-      <div id="resultado-consulta"></div>
-    </section>
-
-    <section id="secao-servico" class="painel" aria-labelledby="titulo-servico" hidden>
-      <h2 id="titulo-servico">Cadastrar serviço</h2>
-      <p class="ajuda">Disponível apenas para profissionais autenticados.</p>
-      <form id="form-servico">
-        <div class="linha">
-          <label class="campo">
-            <span>Descrição</span>
-            <input id="servico-descricao" type="text" placeholder="Ex.: Corte feminino" required>
-          </label>
-          <label class="campo campo--curto">
-            <span>Valor (R$)</span>
-            <input id="servico-valor" type="number" min="0" step="0.01" required>
-          </label>
-          <label class="campo campo--curto">
-            <span>Duração (min)</span>
-            <input id="servico-duracao" type="number" min="5" step="5" required>
-          </label>
-          <label class="campo campo--curto">
-            <span>Tipo (código)</span>
-            <input id="servico-tipo" type="number" min="1" value="1" required>
-          </label>
-        </div>
-        <button type="submit" class="btn btn--principal">Salvar serviço</button>
-      </form>
-      <div id="msg-servico" class="msg" role="status" hidden></div>
-    </section>
-  </main>
-
-  <dialog id="dialogo-login">
-    <form id="form-login" method="dialog">
-      <h2>Entrar</h2>
-      <label class="campo">
-        <span>Usuário</span>
-        <input id="login-usuario" type="text" autocomplete="username" required>
-      </label>
-      <label class="campo">
-        <span>Senha</span>
-        <input id="login-senha" type="password" autocomplete="current-password" required>
-      </label>
-      <div id="msg-login" class="msg" role="alert" hidden></div>
-      <div class="linha linha--fim">
-        <button type="button" id="btn-cancelar-login" class="btn btn--secundario">Cancelar</button>
-        <button type="submit" class="btn btn--principal">Entrar</button>
-      </div>
-    </form>
-  </dialog>
-
-  <script src="js/config.js"></script>
-  <script src="js/models.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/main.js"></script>
-</body>
+    </main>
+  </body>
 </html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ESPAÇO UNNA | Consultar Agenda</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="js/util.js" defer></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/consultar.js" defer></script>
+  </head>
+  <body>
+    <main class="container">
+      <header class="cabecalho">
+        <h1 class="logo">Espaço <span>Unna</span></h1>
+        <p class="subtitulo">Agendamento online</p>
+      </header>
+
+      <nav class="menu" aria-label="Navegação principal">
+        <a href="index.html" class="aba">Agendar horário</a>
+        <a href="consultar.html" class="aba ativo">Consultar Agenda</a>
+        <a href="cadastrar.html" class="aba">Cadastrar serviço</a>
+      </nav>
+
+      <section class="painel">
+        <h2 class="titulo-painel">Consultar agendamento</h2>
+        <form class="busca" id="form-busca" action="#" novalidate>
+          <div class="campo">
+            <label for="numero">Número do agendamento</label>
+            <input type="text" id="numero" name="numero" inputmode="numeric" />
+          </div>
+          <button type="submit" class="botao-contorno">Buscar</button>
+        </form>
+
+        <p class="mensagem" id="mensagem" role="status" hidden></p>
+        <div id="resultado"></div>
+      </section>
+    </main>
+  </body>
+</html>

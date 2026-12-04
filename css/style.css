@@ -1,0 +1,695 @@
+/* ESPAÇO UNNA - Agendamento online (HTML + CSS puro) */
+:root {
+  --dourado: #b89a5b;
+  --dourado-escuro: #9a7d3f;
+  --dourado-claro: #e8d5a3;
+  --creme: #f7f1e6;
+  --rosa: #e8798a;
+  --rosa-claro: #fbe3e7;
+  --borda: #eeeeee;
+  --texto: #2b2b2b;
+  --cinza: #8a8a8a;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: "Inter", sans-serif;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 32px 16px;
+  background-color: #fafafa;
+  color: var(--texto);
+}
+
+/* ---------- Container ---------- */
+.container {
+  width: 100%;
+  max-width: 860px;
+  background-color: white;
+  border: 2px solid var(--borda);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+/* ---------- Cabeçalho ---------- */
+.cabecalho {
+  text-align: center;
+  padding: 28px 16px 20px;
+  background: linear-gradient(180deg, var(--creme), white);
+  border-bottom: solid var(--borda);
+}
+
+.logo {
+  margin: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 600;
+  font-size: 40px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--dourado);
+}
+
+.logo span {
+  font-family: inherit;
+  font-style: italic;
+}
+
+.subtitulo {
+  margin: 4px 0 0;
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.titulo {
+  margin: 24px 0 16px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* ---------- Passos ---------- */
+.passos {
+  display: flex;
+  list-style: none;
+  margin: 0 24px;
+  padding: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--borda);
+}
+
+.passo {
+  flex: 1;
+  padding: 12px 8px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  background-color: var(--creme);
+}
+
+.passo span {
+  font-weight: 700;
+  color: var(--dourado-escuro);
+}
+
+/* ---------- Formulário (grid) ---------- */
+.formulario {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  grid-template-areas:
+    "profissional data"
+    "servico      data"
+    "cliente      resumo"
+    "mensagem     mensagem"
+    "botao        botao";
+  gap: 24px;
+  padding: 24px;
+}
+
+.bloco {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.bloco legend {
+  padding: 0;
+  margin-bottom: 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.bloco-profissional { grid-area: profissional; }
+.bloco-servico { grid-area: servico; }
+.bloco-data { grid-area: data; }
+.bloco-cliente { grid-area: cliente; }
+
+/* esconde os radios, os labels fazem o papel visual */
+.formulario input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Passo 1: profissionais ---------- */
+.bloco-profissional {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.bloco-profissional legend {
+  float: left;
+  width: 100%;
+}
+
+.profissional {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 84px;
+  padding: 10px 4px;
+  border: 2px solid var(--borda);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--dourado-claro), var(--dourado));
+  color: white;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.profissional strong { font-size: 14px; }
+.profissional small { font-size: 12px; color: var(--cinza); }
+
+.profissional:hover { border-color: var(--dourado-claro); }
+
+input:checked + .profissional {
+  border-color: var(--dourado);
+  background-color: var(--creme);
+}
+
+/* ---------- Passo 2: serviços ---------- */
+.servico {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border: 2px solid var(--borda);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background-color: var(--creme);
+  color: var(--dourado-escuro);
+  font-size: 18px;
+}
+
+.servico-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.servico-info strong { font-size: 14px; }
+.servico-info small { font-size: 13px; color: var(--cinza); }
+
+.servico:hover { border-color: var(--dourado-claro); }
+
+input:checked + .servico {
+  border-color: var(--dourado);
+  background-color: var(--creme);
+}
+
+/* ---------- Passo 3: calendário ---------- */
+.mes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.seta {
+  border: none;
+  background: none;
+  font-size: 22px;
+  color: var(--cinza);
+  cursor: pointer;
+  padding: 0 8px;
+}
+
+.calendario {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+.semana {
+  font-size: 12px;
+  color: var(--cinza);
+  padding-bottom: 6px;
+}
+
+.dia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  max-width: 40px;
+  width: 100%;
+  margin: auto;
+  border-radius: 50%;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.dia:hover { background-color: var(--creme); }
+
+input:checked + .dia {
+  background-color: var(--rosa);
+  color: white;
+  font-weight: 600;
+}
+
+input:disabled + .dia {
+  color: #c9c9c9;
+  cursor: not-allowed;
+  background: none;
+}
+
+.subtitulo-bloco {
+  margin: 20px 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.horarios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+  gap: 8px;
+}
+
+.horario {
+  padding: 8px 0;
+  text-align: center;
+  font-size: 14px;
+  border: 1px solid #bdbdbd;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.horario:hover { border-color: var(--dourado); }
+
+input:checked + .horario {
+  background-color: var(--rosa-claro);
+  border-color: var(--rosa);
+  font-weight: 600;
+}
+
+/* ---------- Resumo ---------- */
+.resumo {
+  grid-area: resumo;
+  padding: 16px 20px;
+  background-color: var(--creme);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+}
+
+.resumo h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.resumo dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.resumo dt { color: var(--cinza); }
+.resumo dd { margin: 0; text-align: right; }
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid #ddd;
+}
+
+/* ---------- Botão ---------- */
+.botao {
+  grid-area: botao;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 16px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--dourado-escuro), var(--dourado-claro));
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.botao:hover { opacity: 0.9; }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 700px) {
+  .passos { flex-direction: column; }
+
+  .formulario {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "profissional"
+      "servico"
+      "data"
+      "cliente"
+      "resumo"
+      "mensagem"
+      "botao";
+  }
+
+  .logo { font-size: 30px; }
+}
+
+/* =========================================================
+   MENU DE NAVEGAÇÃO (abas)
+   ========================================================= */
+:root {
+  --ouro: #b89a5b;
+  --ouro-escuro: #8a6d2f;
+  --ouro-fundo: #f7f1e6;
+  --ouro-borda: #e6dcc3;
+  --ouro-label: #6e6350;
+}
+
+.menu {
+  display: flex;
+  gap: 8px;
+  padding: 12px 24px 0;
+  background-color: #fbf8f1;
+  border-bottom: 1px solid var(--ouro-borda);
+}
+
+.aba {
+  padding: 12px 22px;
+  border: 1px solid var(--ouro-borda);
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+  background-color: var(--ouro-fundo);
+  color: var(--ouro-label);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.aba:hover { background-color: #f0e6d0; }
+
+.aba.ativo {
+  position: relative;
+  top: 1px; /* cobre a borda inferior do menu */
+  background-color: white;
+  color: var(--ouro-escuro);
+  font-weight: 700;
+}
+
+/* =========================================================
+   PAINÉIS (Consultar agendamento / Cadastrar serviço)
+   ========================================================= */
+.painel {
+  padding: 24px;
+}
+
+.titulo-painel {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.descricao-painel {
+  margin: 0 0 16px;
+  font-size: 15px;
+  color: var(--ouro-label);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ouro-label);
+}
+
+.campo input {
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--ouro-borda);
+  border-radius: 8px;
+  font-size: 14px;
+  background-color: white;
+}
+
+.campo input:focus {
+  outline: 2px solid var(--ouro);
+  outline-offset: 1px;
+}
+
+/* Consultar agendamento */
+.busca {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.busca .campo { width: 260px; max-width: 100%; }
+
+.botao-contorno {
+  height: 42px;
+  padding: 0 24px;
+  border: 1px solid var(--ouro);
+  border-radius: 8px;
+  background-color: white;
+  color: var(--ouro-escuro);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.botao-contorno:hover { background-color: var(--ouro-fundo); }
+
+/* Cadastrar serviço */
+.form-servico {
+  display: grid;
+  grid-template-columns: 2fr 1.2fr 1.2fr 1.2fr;
+  gap: 16px;
+}
+
+.botao-dourado {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--dourado-escuro), var(--dourado-claro));
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.botao-dourado:hover { opacity: 0.9; }
+
+@media (max-width: 700px) {
+  .menu { flex-direction: column; padding: 12px 16px; gap: 6px; }
+  .aba { border-radius: 8px; border-bottom: 1px solid var(--ouro-borda); }
+  .aba.ativo { top: 0; }
+  .busca { flex-direction: column; align-items: stretch; }
+  .busca .campo { width: 100%; }
+  .form-servico { grid-template-columns: 1fr; }
+}
+
+/* =========================================================
+   JAVASCRIPT: mensagens, avisos, resultado e listas
+   ========================================================= */
+[hidden] { display: none !important; }
+
+.mensagem {
+  grid-area: mensagem;
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.formulario .mensagem { margin: 0; }
+
+.mensagem.erro {
+  background-color: #fdecee;
+  border: 1px solid #f3b8c0;
+  color: #9b1c2e;
+}
+
+.mensagem.sucesso {
+  background-color: #eef7ee;
+  border: 1px solid #b8dcb8;
+  color: #25652a;
+}
+
+.vazio {
+  width: 100%;
+  margin: 0;
+  font-size: 14px;
+  color: var(--cinza);
+}
+
+.calendario .dia-vazio { display: block; }
+
+.seta:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.campos-cliente {
+  display: grid;
+  gap: 12px;
+}
+
+.campo select {
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--ouro-borda);
+  border-radius: 8px;
+  font-size: 14px;
+  background-color: white;
+}
+
+/* Consultar agendamento */
+#resultado { margin-top: 20px; }
+
+.cartao-agendamento {
+  padding: 20px;
+  border: 2px solid var(--borda);
+  border-radius: 8px;
+  background-color: var(--creme);
+}
+
+.cartao-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.cartao-cabecalho h3 { margin: 0; font-size: 18px; }
+
+.situacao {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background-color: #e8e8e8;
+}
+
+.situacao-1, .situacao-2 { background-color: var(--dourado-claro); color: var(--ouro-escuro); }
+.situacao-3 { background-color: #dff0df; color: #25652a; }
+.situacao-4 { background-color: #e6e6f5; color: #3d3d80; }
+.situacao-5 { background-color: #fdecee; color: #9b1c2e; }
+
+.dados {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.dados dt { color: var(--cinza); }
+.dados dd { margin: 0; }
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.form-remarcar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #ddd;
+}
+
+.form-remarcar .botao-dourado { height: 42px; padding: 0 20px; }
+
+/* Cadastrar serviço */
+.sessao {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--ouro-label);
+}
+
+.botao-link {
+  margin-left: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ouro-escuro);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.lista-servicos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item-servico {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.item-servico span { color: var(--cinza); }
+
+.botao:disabled { opacity: 0.6; cursor: wait; }
+
+.aviso-calendario { margin-top: 10px; text-align: center; }
+.aviso-calendario:empty { display: none; }
+
+.horarios .vazio { grid-column: 1 / -1; }

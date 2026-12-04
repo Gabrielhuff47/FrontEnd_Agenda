@@ -1,183 +1,141 @@
-class ApiError extends Error {
-  constructor(mensagem, status = 0) {
-    super(mensagem);
-    this.name = "ApiError";
-    this.status = status;
+// api.js - comunicação com o backend (fetch + async/await) e sessão do profissional
+
+const API_URL = 'http://localhost:5192'; // perfil "http" do launchSettings.json do backend
+
+const CHAVE_SESSAO = 'unna_sessao';
+
+// ---------- Sessão (token JWT guardado no localStorage) ----------
+function salvarSessao(sessao) {
+  try {
+    localStorage.setItem(CHAVE_SESSAO, JSON.stringify(sessao));
+  } catch (erro) {
+    // sem localStorage: a sessão só dura enquanto a página estiver aberta
   }
 }
 
-function mensagemDeErro(corpo, status) {
-  if (corpo && typeof corpo === "object") {
-    if (corpo.mensagem) return corpo.mensagem;
-    if (corpo.errors) {
-      const primeira = Object.values(corpo.errors).flat()[0];
-      if (primeira) return primeira;
-    }
-    if (corpo.message) return corpo.message;
+function obterSessao() {
+  try {
+    const sessao = JSON.parse(localStorage.getItem(CHAVE_SESSAO));
+    if (sessao && new Date(sessao.expiraEm) > new Date()) return sessao;
+    limparSessao();
+  } catch (erro) {
+    // JSON inválido ou localStorage indisponível
   }
-  if (status === 401) return "Sessão expirada ou credenciais inválidas.";
-  if (status === 403) return "Você não tem permissão para esta ação.";
-  if (status === 404) return "Registro não encontrado.";
+  return null;
+}
+
+function limparSessao() {
+  try {
+    localStorage.removeItem(CHAVE_SESSAO);
+  } catch (erro) {
+    // ignora
+  }
+}
+
+// ---------- Requisição base ----------
+function extrairMensagemErro(dados, status) {
+  if (dados && dados.mensagem) return dados.mensagem; // erros de regra de negócio
+  if (dados && dados.errors) {
+    // erros de validação (FastEndpoints): { errors: { campo: ["msg"] } }
+    const mensagens = Object.values(dados.errors).flat();
+    if (mensagens.length) return mensagens.join(' ');
+  }
+  if (dados && dados.message) return dados.message;
+  if (status === 401) return 'Sessão expirada ou usuário não autenticado. Entre novamente.';
+  if (status === 403) return 'Você não tem permissão para essa ação.';
   return `Erro inesperado (código ${status}).`;
 }
 
-async function requisitar(caminho, { metodo = "GET", corpo, autenticado = false } = {}) {
-  const cabecalhos = { Accept: "application/json" };
-  if (corpo !== undefined) cabecalhos["Content-Type"] = "application/json";
-  if (autenticado && estado.token) cabecalhos.Authorization = `Bearer ${estado.token}`;
-
+async function requisicao(caminho, opcoes = {}) {
   let resposta;
   try {
-    resposta = await fetch(CONFIG.apiBaseUrl + caminho, {
-      method: metodo,
-      headers: cabecalhos,
-      body: corpo !== undefined ? JSON.stringify(corpo) : undefined
-    });
+    resposta = await fetch(API_URL + caminho, opcoes);
   } catch (erro) {
-    throw new ApiError(
-      "Não foi possível conectar ao servidor. Verifique se o backend está em execução e se o CORS está liberado."
-    );
+    throw new Error('Não foi possível conectar à API. Verifique se o backend está rodando.');
   }
 
+  let dados = null;
   const texto = await resposta.text();
-  let json = null;
-  try { json = texto ? JSON.parse(texto) : null; } catch {  }
+  if (texto) {
+    try {
+      dados = JSON.parse(texto);
+    } catch (erro) {
+      dados = null;
+    }
+  }
 
-  if (!resposta.ok) throw new ApiError(mensagemDeErro(json, resposta.status), resposta.status);
-  return json;
+  if (!resposta.ok) {
+    const erro = new Error(extrairMensagemErro(dados, resposta.status));
+    erro.status = resposta.status;
+    throw erro;
+  }
+  return dados;
 }
 
-const ApiReal = {
-  login: (login, senha) =>
-    requisitar("/auth/login", { metodo: "POST", corpo: { login, senha } }),
-  listarServicos: (idProfissional) =>
-    requisitar(`/servicos?idProfissional=${encodeURIComponent(idProfissional)}`),
-  consultarDisponibilidade: (idProfissional, idServico, data) =>
-    requisitar(
-      `/disponibilidade?idProfissional=${idProfissional}&idServico=${idServico}&data=${data}`
-    ),
-  criarAgendamento: (dados) =>
-    requisitar("/agendamento", { metodo: "POST", corpo: dados }),
-  obterAgendamento: (id) => requisitar(`/agendamento/${encodeURIComponent(id)}`),
-  alterarSituacao: (id, idSituacao) =>
-    requisitar(`/agendamento/${encodeURIComponent(id)}/situacao`, {
-      metodo: "PATCH",
-      corpo: { idSituacao, usuarioAtualizacao: CONFIG.usuarioAtualizacao }
-    }),
-  criarServico: (dados) =>
-    requisitar(encodeURI("/serviço"), { metodo: "POST", corpo: dados, autenticado: true })
-};
+function enviarJson(metodo, corpo, token) {
+  const cabecalhos = { 'Content-Type': 'application/json' };
+  if (token) cabecalhos.Authorization = 'Bearer ' + token;
+  return { method: metodo, headers: cabecalhos, body: JSON.stringify(corpo) };
+}
 
-const ApiMock = (() => {
-  const espera = (ms = 450) => new Promise((resolver) => setTimeout(resolver, ms));
+// ---------- Endpoints ----------
+// GET /profissional -> [{ idProfissional, nome, telefone, idEstabelecimento }]
+function listarProfissionais() {
+  return requisicao('/profissional');
+}
 
-  const banco = {
-    proximoServico: 4,
-    proximoAgendamento: 101,
-    servicos: [
-      { idServico: 1, descricao: "Corte feminino", valor: 80, duracaoMinutos: 60, idProfissional: 1, idTipoServico: 1 },
-      { idServico: 2, descricao: "Manicure", valor: 35, duracaoMinutos: 45, idProfissional: 1, idTipoServico: 2 },
-      { idServico: 3, descricao: "Design de sobrancelha", valor: 40, duracaoMinutos: 30, idProfissional: 1, idTipoServico: 3 }
-    ],
-    expediente: [[540, 720], [780, 1080]],
-    diasAtendidos: [1, 2, 3, 4, 5, 6],
-    agendamentos: []
-  };
+// GET /servicos?IdProfissional=1 -> [{ idServico, descricao, valor, duracaoMinutos, ... }]
+function listarServicos(idProfissional) {
+  return requisicao(`/servicos?IdProfissional=${encodeURIComponent(idProfissional)}`);
+}
 
-  const paraMinutos = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
-  const paraHHmm = (min) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+// GET /agendamento?IdProfissional=1&IdServico=2&Data=2026-12-10 -> { data, horarios: ["09:00", ...] }
+function buscarHorarios(idProfissional, idServico, data) {
+  const parametros = new URLSearchParams({
+    IdProfissional: idProfissional,
+    IdServico: idServico,
+    Data: data,
+  });
+  return requisicao('/agendamento?' + parametros.toString());
+}
 
-  function diaDaSemana(dataIso) {
-    const [a, m, d] = dataIso.split("-").map(Number);
-    return new Date(a, m - 1, d).getDay();
-  }
+// POST /agendamento
+function criarAgendamento(dados) {
+  return requisicao('/agendamento', enviarJson('POST', dados));
+}
 
-  function horariosLivres(idProfissional, idServico, data) {
-    const servico = banco.servicos.find((s) => s.idServico === Number(idServico));
-    if (!servico || servico.idProfissional !== Number(idProfissional)) {
-      throw new ApiError("Serviço não encontrado para este profissional.", 404);
-    }
-    if (!banco.diasAtendidos.includes(diaDaSemana(data))) return [];
+// GET /agendamento/{id}
+function obterAgendamento(idAgendamento) {
+  return requisicao(`/agendamento/${encodeURIComponent(idAgendamento)}`);
+}
 
-    const ocupados = banco.agendamentos.filter(
-      (a) => a.idProfissional === Number(idProfissional) && a.data === data && a.idSituacao !== 4 && a.idSituacao !== 5
-    );
-    const agora = new Date();
-    const hoje = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
-    const minutosAgora = agora.getHours() * 60 + agora.getMinutes();
+// PATCH /agendamento/{id}/situacao
+function alterarSituacao(idAgendamento, idSituacao, usuario) {
+  return requisicao(
+    `/agendamento/${encodeURIComponent(idAgendamento)}/situacao`,
+    enviarJson('PATCH', { idSituacao, usuarioAtualizacao: usuario })
+  );
+}
 
-    const livres = [];
-    for (const [inicio, fim] of banco.expediente) {
-      for (let t = inicio; t + servico.duracaoMinutos <= fim; t += 30) {
-        if (data < hoje || (data === hoje && t <= minutosAgora)) continue;
-        const colide = ocupados.some((o) => paraMinutos(o.horaInicio) < t + servico.duracaoMinutos && paraMinutos(o.horaFim) > t);
-        if (!colide) livres.push(paraHHmm(t));
-      }
-    }
-    return livres;
-  }
+// PUT /agendamento/{id} (remarcar)
+function remarcarAgendamento(idAgendamento, data, horaInicio, usuario) {
+  return requisicao(
+    `/agendamento/${encodeURIComponent(idAgendamento)}`,
+    enviarJson('PUT', { data, horaInicio, usuarioAtualizacao: usuario })
+  );
+}
 
-  return {
-    async login(login, senha) {
-      await espera();
-      if (login !== "admin" || senha !== "123") throw new ApiError("Usuário ou senha inválidos.", 401);
-      return { token: "token-simulado", perfil: "Profissional", nome: "Profissional Demo", idProfissional: 1, isAdmin: true };
-    },
-    async listarServicos(idProfissional) {
-      await espera();
-      return banco.servicos.filter((s) => s.idProfissional === Number(idProfissional)).map((s) => ({ ...s }));
-    },
-    async consultarDisponibilidade(idProfissional, idServico, data) {
-      await espera();
-      return { data, horarios: horariosLivres(idProfissional, idServico, data) };
-    },
-    async criarAgendamento(dados) {
-      await espera();
-      const disponiveis = horariosLivres(dados.idProfissional, dados.idServico, dados.data);
-      const inicio = dados.horaInicio.slice(0, 5);
-      if (!disponiveis.includes(inicio)) throw new ApiError("Falha no agendamento, horário indisponível.", 409);
+// POST /auth/login
+function fazerLogin(login, senha) {
+  return requisicao('/auth/login', enviarJson('POST', { login, senha }));
+}
 
-      const servico = banco.servicos.find((s) => s.idServico === Number(dados.idServico));
-      const novo = {
-        idAgendamento: banco.proximoAgendamento++,
-        idProfissional: dados.idProfissional,
-        idServico: dados.idServico,
-        idCliente: dados.idCliente,
-        nomeCliente: dados.nomeCliente,
-        telefoneCliente: dados.telefoneCliente,
-        data: dados.data,
-        horaInicio: `${inicio}:00`,
-        horaFim: `${paraHHmm(paraMinutos(inicio) + servico.duracaoMinutos)}:00`,
-        idSituacao: 1,
-        usuarioAtualizacao: dados.usuarioAtualizacao
-      };
-      banco.agendamentos.push(novo);
-      return { ...novo };
-    },
-    async obterAgendamento(id) {
-      await espera();
-      const achado = banco.agendamentos.find((a) => a.idAgendamento === Number(id));
-      if (!achado) throw new ApiError("Agendamento não encontrado.", 404);
-      return { ...achado };
-    },
-    async alterarSituacao(id, idSituacao) {
-      await espera();
-      const achado = banco.agendamentos.find((a) => a.idAgendamento === Number(id));
-      if (!achado) throw new ApiError("Agendamento não encontrado.", 404);
-      if (achado.idSituacao > 2) throw new ApiError("Agendamento já está cancelado, finalizado ou remarcado.", 422);
-      achado.idSituacao = idSituacao;
-      return { ...achado };
-    },
-    async criarServico(dados) {
-      await espera();
-      if (!estado.token) throw new ApiError("Faça login para cadastrar serviços.", 401);
-      const novo = { ...dados, idServico: banco.proximoServico++ };
-      banco.servicos.push(novo);
-      return { ...novo };
-    }
-  };
-})();
+// GET /tipos-servicos?IdProfissional=2 -> [{ idTipoServico, nome }]
+function listarTiposServico(idProfissional) {
+  return requisicao(`/tipos-servicos?IdProfissional=${encodeURIComponent(idProfissional)}`);
+}
 
-function api() {
-  return CONFIG.usarMock ? ApiMock : ApiReal;
+// POST /servicos (precisa do token de um profissional)
+function criarServico(dados, token) {
+  return requisicao('/servicos', enviarJson('POST', dados, token));
 }

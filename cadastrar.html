@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ESPAÇO UNNA | Cadastrar serviço</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="js/util.js" defer></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/cadastrar.js" defer></script>
+  </head>
+  <body>
+    <main class="container">
+      <header class="cabecalho">
+        <h1 class="logo">Espaço <span>Unna</span></h1>
+        <p class="subtitulo">Agendamento online</p>
+      </header>
+
+      <nav class="menu" aria-label="Navegação principal">
+        <a href="index.html" class="aba">Agendar horário</a>
+        <a href="consultar.html" class="aba">Consultar Agenda</a>
+        <a href="cadastrar.html" class="aba ativo">Cadastrar serviço</a>
+      </nav>
+
+      <section class="painel">
+        <h2 class="titulo-painel">Cadastrar serviço</h2>
+        <p class="descricao-painel" id="aviso-login">Disponível apenas para profissionais autenticados.</p>
+
+        <!-- Aparece enquanto o profissional não estiver autenticado -->
+        <form class="busca" id="form-login" action="#" novalidate>
+          <div class="campo">
+            <label for="login">Login</label>
+            <input type="text" id="login" name="login" autocomplete="username" />
+          </div>
+          <div class="campo">
+            <label for="senha">Senha</label>
+            <input type="password" id="senha" name="senha" autocomplete="current-password" />
+          </div>
+          <button type="submit" class="botao-contorno">Entrar</button>
+        </form>
+
+        <!-- Aparece depois do login -->
+        <div id="area-profissional" hidden>
+          <p class="sessao">
+            Olá, <strong id="nome-profissional"></strong>
+            <button type="button" class="botao-link" id="botao-sair">Sair</button>
+          </p>
+
+          <form class="form-servico" id="form-servico" action="#" novalidate>
+            <div class="campo">
+              <label for="descricao">Descrição</label>
+              <input type="text" id="descricao" name="descricao" placeholder="Ex.: Corte feminino" />
+            </div>
+            <div class="campo">
+              <label for="valor">Valor (R$)</label>
+              <input type="number" id="valor" name="valor" min="0" step="0.01" />
+            </div>
+            <div class="campo">
+              <label for="duracao">Duração (min)</label>
+              <input type="number" id="duracao" name="duracao" min="1" />
+            </div>
+            <div class="campo">
+              <label for="tipo">Categoria</label>
+              <select id="tipo" name="tipo">
+                <option value="">Selecione o tipo</option>
+              </select>
+            </div>
+            <button type="submit" class="botao-dourado">Salvar serviço</button>
+          </form>
+
+          <h3 class="subtitulo-bloco">Serviços cadastrados</h3>
+          <ul class="lista-servicos" id="lista-servicos"></ul>
+        </div>
+
+        <p class="mensagem" id="mensagem" role="status" hidden></p>
+      </section>
+    </main>
+  </body>
+</html>
