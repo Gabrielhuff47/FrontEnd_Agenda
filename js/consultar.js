@@ -1,5 +1,3 @@
-// consultar.js - tela "Consultar Agenda": buscar, cancelar e remarcar pelo número
-
 const formBusca = document.querySelector('#form-busca');
 const campoNumero = document.querySelector('#numero');
 const mensagem = document.querySelector('#mensagem');
@@ -8,13 +6,11 @@ const resultado = document.querySelector('#resultado');
 const USUARIO = 'site';
 const SITUACAO_CANCELADO = 5;
 
-// ---------- Montagem do resultado ----------
 function criarLinha(dl, rotulo, valor) {
   dl.append(criarElemento('dt', '', rotulo), criarElemento('dd', '', valor));
 }
 
 async function descobrirNomes(agendamento) {
-  // o agendamento só guarda os IDs; buscamos os nomes para exibir
   let profissional = 'Profissional nº ' + agendamento.idProfissional;
   let servico = 'Serviço nº ' + agendamento.idServico;
   try {
@@ -26,7 +22,6 @@ async function descobrirNomes(agendamento) {
     const achado = servicos.find((s) => s.idServico === agendamento.idServico);
     if (achado) servico = achado.descricao;
   } catch (erro) {
-    // se falhar, mantém os números como texto alternativo
   }
   return { profissional, servico };
 }
@@ -70,7 +65,6 @@ async function mostrarAgendamento(agendamento) {
   resultado.replaceChildren(cartao);
 }
 
-// ---------- Busca ----------
 async function buscar(numero) {
   esconderMensagem(mensagem);
   resultado.replaceChildren();
@@ -100,7 +94,6 @@ formBusca.addEventListener('submit', (evento) => {
   buscar(numero);
 });
 
-// ---------- Remarcar: formulário criado dinamicamente ----------
 function abrirFormularioRemarcar(cartao) {
   if (cartao.querySelector('.form-remarcar')) return;
 
@@ -175,7 +168,6 @@ function abrirFormularioRemarcar(cartao) {
   });
 }
 
-// ---------- Delegação: botões criados dinamicamente ----------
 resultado.addEventListener('click', async (evento) => {
   const cartao = evento.target.closest('.cartao-agendamento');
   if (!cartao) return;

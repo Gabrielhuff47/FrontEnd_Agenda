@@ -1,5 +1,3 @@
-// util.js - funções de apoio usadas por todas as páginas (DOM e formatação)
-
 const SITUACOES = {
   1: 'Agendado',
   2: 'Confirmado',
@@ -8,7 +6,6 @@ const SITUACOES = {
   5: 'Cancelado',
 };
 
-// Cria um elemento com classe e texto (textContent, nunca innerHTML)
 function criarElemento(tag, classe, texto) {
   const elemento = document.createElement(tag);
   if (classe) elemento.className = classe;
@@ -18,7 +15,7 @@ function criarElemento(tag, classe, texto) {
 
 function mostrarMensagem(elemento, texto, tipo) {
   elemento.textContent = texto;
-  elemento.className = 'mensagem ' + tipo; // 'erro' ou 'sucesso'
+  elemento.className = 'mensagem ' + tipo;
   elemento.hidden = false;
 }
 
@@ -27,7 +24,6 @@ function esconderMensagem(elemento) {
   elemento.hidden = true;
 }
 
-// Date -> 'yyyy-MM-dd' (data local, sem fuso)
 function dataParaISO(data) {
   const ano = data.getFullYear();
   const mes = String(data.getMonth() + 1).padStart(2, '0');
@@ -35,7 +31,6 @@ function dataParaISO(data) {
   return `${ano}-${mes}-${dia}`;
 }
 
-// 'yyyy-MM-dd' -> 'dd/MM/yyyy'
 function formatarDataBR(iso) {
   const [ano, mes, dia] = iso.split('-');
   return `${dia}/${mes}/${ano}`;
@@ -49,7 +44,6 @@ function somenteDigitos(texto) {
   return texto.replace(/\D/g, '');
 }
 
-// 11999998888 -> (11) 99999-8888
 function formatarTelefone(digitos) {
   const d = digitos.slice(0, 11);
   if (d.length <= 2) return d;

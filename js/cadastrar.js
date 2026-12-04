@@ -1,5 +1,3 @@
-// cadastrar.js - tela "Cadastrar serviço": login do profissional + cadastro + lista
-
 const formLogin = document.querySelector('#form-login');
 const areaProfissional = document.querySelector('#area-profissional');
 const nomeProfissional = document.querySelector('#nome-profissional');
@@ -18,7 +16,6 @@ const campoTipo = document.querySelector('#tipo');
 
 let tiposServico = [];
 
-// ---------- Alternar entre login e área do profissional ----------
 function mostrarTelaConformeSessao() {
   const sessao = obterSessao();
   const logado = sessao !== null && sessao.perfil === 'PROFISSIONAL';
@@ -33,7 +30,6 @@ function mostrarTelaConformeSessao() {
   }
 }
 
-// ---------- Tipos de serviço (select) ----------
 async function carregarTipos(idProfissional) {
   try {
     tiposServico = await listarTiposServico(idProfissional);
@@ -53,7 +49,6 @@ function nomeDoTipo(idTipoServico) {
   return tipo ? tipo.nome : null;
 }
 
-// ---------- Lista de serviços do profissional ----------
 async function carregarLista(idProfissional) {
   listaServicos.replaceChildren(criarElemento('li', 'vazio', 'Carregando serviços...'));
 
@@ -83,7 +78,6 @@ async function carregarLista(idProfissional) {
   }
 }
 
-// ---------- Login ----------
 formLogin.addEventListener('submit', async (evento) => {
   evento.preventDefault();
   esconderMensagem(mensagem);
@@ -126,7 +120,6 @@ botaoSair.addEventListener('click', () => {
   mostrarTelaConformeSessao();
 });
 
-// ---------- Cadastro do serviço ----------
 function validarServico() {
   if (!campoDescricao.value.trim()) return { texto: 'Informe a descrição do serviço.', campo: campoDescricao };
 
@@ -192,5 +185,4 @@ formServico.addEventListener('submit', async (evento) => {
   }
 });
 
-// ---------- Início ----------
 mostrarTelaConformeSessao();

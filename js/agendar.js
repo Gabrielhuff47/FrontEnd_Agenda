@@ -1,11 +1,9 @@
-// agendar.js - tela "Agendar horário": profissional -> serviço -> data/hora
-
 const estado = {
-  profissional: null, // { id, nome }
-  servico: null, // { id, descricao, valor, duracao }
-  data: null, // 'yyyy-MM-dd'
-  hora: null, // 'HH:mm'
-  disponibilidade: null, // { 'yyyy-MM-dd': ['09:00', ...] } do mês exibido (null = ainda não carregada)
+  profissional: null,
+  servico: null,
+  data: null,
+  hora: null,
+  disponibilidade: null,
   mes: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
 };
 
@@ -28,10 +26,9 @@ const botaoConfirmar = document.querySelector('#botao-confirmar');
 
 const avisoCalendario = document.querySelector('#aviso-calendario');
 
-let contadorBuscaHorarios = 0; // evita que uma resposta antiga sobrescreva a nova
+let contadorBuscaHorarios = 0;
 let contadorBuscaMes = 0;
 
-// ---------- Auxiliares de tela ----------
 function mostrarAviso(container, texto) {
   container.querySelectorAll('.vazio').forEach((p) => p.remove());
   container.append(criarElemento('p', 'vazio', texto));
@@ -49,7 +46,6 @@ function atualizarResumo() {
   document.querySelector('#resumo-total').textContent = estado.servico ? formatarMoeda(estado.servico.valor) : 'R$ 0,00';
 }
 
-// ---------- Passo 1: profissionais ----------
 async function carregarProfissionais() {
   try {
     const profissionais = await listarProfissionais();
@@ -84,7 +80,6 @@ async function carregarProfissionais() {
   }
 }
 
-// ---------- Passo 2: serviços ----------
 async function carregarServicos(idProfissional) {
   limparItens(blocoServico, 'input, label');
   mostrarAviso(blocoServico, 'Carregando serviços...');
@@ -115,7 +110,6 @@ async function carregarServicos(idProfissional) {
       );
       rotulo.append(criarElemento('span', 'icone', s.descricao.charAt(0).toUpperCase()), info);
 
-      // guarda os dados no próprio elemento para usar quando for selecionado
       radio.dataset.descricao = s.descricao;
       radio.dataset.valor = s.valor;
       radio.dataset.duracao = s.duracaoMinutos;
@@ -128,7 +122,6 @@ async function carregarServicos(idProfissional) {
   }
 }
 
-// ---------- Passo 3: calendário ----------
 function renderizarCalendario() {
   calendario.replaceChildren();
   tituloMes.textContent = `${MESES[estado.mes.getMonth()]} ${estado.mes.getFullYear()}`;
@@ -149,7 +142,7 @@ function renderizarCalendario() {
     radio.name = 'dia';
     radio.id = 'dia-' + iso;
     radio.value = iso;
-    // só habilita o dia se a API retornou ao menos um horário livre nele
+
     const temHorarios = estado.disponibilidade !== null && (estado.disponibilidade[iso] || []).length > 0;
     radio.disabled = iso < hoje || !temHorarios;
     radio.checked = iso === estado.data;
@@ -164,7 +157,6 @@ function renderizarCalendario() {
   botaoMesAnterior.disabled = estado.mes <= mesAtualReal;
 }
 
-// ---------- Dias com disponibilidade (mês exibido) ----------
 async function carregarDisponibilidadeMes() {
   const busca = ++contadorBuscaMes;
   estado.disponibilidade = null;
@@ -185,11 +177,10 @@ async function carregarDisponibilidadeMes() {
     if (iso >= hoje) datas.push(iso);
   }
 
-  // consulta todos os dias do mês ao mesmo tempo
   const respostas = await Promise.allSettled(
     datas.map((iso) => buscarHorarios(estado.profissional.id, estado.servico.id, iso))
   );
-  if (busca !== contadorBuscaMes) return; // o usuário já mudou de mês/profissional/serviço
+  if (busca !== contadorBuscaMes) return;
 
   const disponibilidade = {};
   let primeiroErro = null;
@@ -200,7 +191,6 @@ async function carregarDisponibilidadeMes() {
 
   estado.disponibilidade = disponibilidade;
 
-  // se o dia escolhido deixou de estar disponível, limpa a escolha
   if (estado.data && !(disponibilidade[estado.data] || []).length) {
     estado.data = null;
     carregarHorarios();
@@ -213,14 +203,12 @@ async function carregarDisponibilidadeMes() {
   else avisoCalendario.textContent = 'Nenhum dia disponível neste mês.';
 }
 
-// ---------- Horários disponíveis ----------
 async function carregarHorarios() {
   const busca = ++contadorBuscaHorarios;
   estado.hora = null;
   atualizarResumo();
   listaHorarios.replaceChildren();
 
-  // sem dia selecionado, a seção de horários fica oculta
   if (!estado.profissional || !estado.servico || !estado.data) {
     blocoHorarios.hidden = true;
     return;
@@ -230,12 +218,11 @@ async function carregarHorarios() {
   listaHorarios.append(criarElemento('p', 'vazio', 'Buscando horários...'));
 
   try {
-    // reaproveita o que já foi carregado para o mês; se não tiver, consulta a API
     const horarios =
       estado.disponibilidade && estado.disponibilidade[estado.data]
         ? estado.disponibilidade[estado.data]
         : (await buscarHorarios(estado.profissional.id, estado.servico.id, estado.data)).horarios;
-    if (busca !== contadorBuscaHorarios) return; // chegou uma resposta mais nova
+    if (busca !== contadorBuscaHorarios) return;
 
     listaHorarios.replaceChildren();
     if (horarios.length === 0) {
@@ -261,8 +248,6 @@ async function carregarHorarios() {
   }
 }
 
-// ---------- Eventos ----------
-// Delegação: um único listener por bloco escuta os radios criados dinamicamente
 blocoProfissional.addEventListener('change', (evento) => {
   if (!evento.target.matches('input[name="profissional"]')) return;
 
@@ -319,7 +304,6 @@ campoTelefone.addEventListener('input', () => {
   campoTelefone.value = formatarTelefone(somenteDigitos(campoTelefone.value));
 });
 
-// ---------- Envio do formulário ----------
 function validarFormulario() {
   if (!estado.profissional) return { texto: 'Escolha o profissional.' };
   if (!estado.servico) return { texto: 'Selecione o serviço.' };
@@ -371,8 +355,8 @@ form.addEventListener('submit', async (evento) => {
       `Agendamento confirmado! Seu número é ${agendamento.idAgendamento}. Guarde-o para consultar na aba "Consultar Agenda".`,
       'sucesso'
     );
-    carregarDisponibilidadeMes(); // atualiza os dias (o dia pode ter ficado sem horários)
-    carregarHorarios(); // o horário reservado sai da lista
+    carregarDisponibilidadeMes();
+    carregarHorarios();
   } catch (erroApi) {
     mostrarMensagem(mensagem, erroApi.message, 'erro');
   } finally {
@@ -381,7 +365,6 @@ form.addEventListener('submit', async (evento) => {
   }
 });
 
-// ---------- Início ----------
 carregarDisponibilidadeMes();
 atualizarResumo();
 carregarHorarios();

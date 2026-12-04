@@ -33,19 +33,17 @@
       </ol>
 
       <form class="formulario" id="form-agendamento" action="#" novalidate>
-        <!-- PASSO 1: profissionais (carregados da API) -->
+
         <fieldset class="bloco bloco-profissional" id="bloco-profissional">
           <legend>1. Escolha o Profissional</legend>
           <p class="vazio">Carregando profissionais...</p>
         </fieldset>
 
-        <!-- PASSO 2: serviços do profissional escolhido -->
         <fieldset class="bloco bloco-servico" id="bloco-servico">
           <legend>2. Selecione o Serviço</legend>
           <p class="vazio">Escolha um profissional para ver os serviços.</p>
         </fieldset>
 
-        <!-- PASSO 3: data e hora -->
         <fieldset class="bloco bloco-data">
           <legend>3. Defina Data e Hora</legend>
           <div class="mes">
@@ -56,14 +54,12 @@
           <div class="calendario" id="calendario"></div>
           <p class="vazio aviso-calendario" id="aviso-calendario"></p>
 
-          <!-- só aparece depois de escolher um dia -->
           <div id="bloco-horarios" hidden>
             <h3 class="subtitulo-bloco">Horários Disponíveis</h3>
             <div class="horarios" id="horarios"></div>
           </div>
         </fieldset>
 
-        <!-- DADOS DO CLIENTE -->
         <fieldset class="bloco bloco-cliente">
           <legend>Seus dados</legend>
           <div class="campos-cliente">
@@ -78,7 +74,6 @@
           </div>
         </fieldset>
 
-        <!-- RESUMO -->
         <aside class="resumo">
           <h3>Resumo do Agendamento</h3>
           <dl>

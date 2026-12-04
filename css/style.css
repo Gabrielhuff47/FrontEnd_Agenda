@@ -1,4 +1,3 @@
-/* ESPAÇO UNNA - Agendamento online (HTML + CSS puro) */
 :root {
   --dourado: #b89a5b;
   --dourado-escuro: #9a7d3f;
@@ -27,7 +26,6 @@ body {
   color: var(--texto);
 }
 
-/* ---------- Container ---------- */
 .container {
   width: 100%;
   max-width: 860px;
@@ -37,7 +35,6 @@ body {
   overflow: hidden;
 }
 
-/* ---------- Cabeçalho ---------- */
 .cabecalho {
   text-align: center;
   padding: 28px 16px 20px;
@@ -74,7 +71,6 @@ body {
   font-weight: 700;
 }
 
-/* ---------- Passos ---------- */
 .passos {
   display: flex;
   list-style: none;
@@ -99,7 +95,6 @@ body {
   color: var(--dourado-escuro);
 }
 
-/* ---------- Formulário (grid) ---------- */
 .formulario {
   display: grid;
   grid-template-columns: 1fr 1.2fr;
@@ -132,14 +127,12 @@ body {
 .bloco-data { grid-area: data; }
 .bloco-cliente { grid-area: cliente; }
 
-/* esconde os radios, os labels fazem o papel visual */
 .formulario input[type="radio"] {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
 
-/* ---------- Passo 1: profissionais ---------- */
 .bloco-profissional {
   display: flex;
   flex-wrap: wrap;
@@ -189,7 +182,6 @@ input:checked + .profissional {
   background-color: var(--creme);
 }
 
-/* ---------- Passo 2: serviços ---------- */
 .servico {
   display: flex;
   align-items: center;
@@ -229,7 +221,6 @@ input:checked + .servico {
   background-color: var(--creme);
 }
 
-/* ---------- Passo 3: calendário ---------- */
 .mes {
   display: flex;
   align-items: center;
@@ -317,7 +308,6 @@ input:checked + .horario {
   font-weight: 600;
 }
 
-/* ---------- Resumo ---------- */
 .resumo {
   grid-area: resumo;
   padding: 16px 20px;
@@ -350,7 +340,6 @@ input:checked + .horario {
   border-top: 1px solid #ddd;
 }
 
-/* ---------- Botão ---------- */
 .botao {
   grid-area: botao;
   width: 100%;
@@ -371,7 +360,6 @@ input:checked + .horario {
 
 .botao:hover { opacity: 0.9; }
 
-/* ---------- Responsivo ---------- */
 @media (max-width: 700px) {
   .passos { flex-direction: column; }
 
@@ -390,9 +378,6 @@ input:checked + .horario {
   .logo { font-size: 30px; }
 }
 
-/* =========================================================
-   MENU DE NAVEGAÇÃO (abas)
-   ========================================================= */
 :root {
   --ouro: #b89a5b;
   --ouro-escuro: #8a6d2f;
@@ -426,15 +411,12 @@ input:checked + .horario {
 
 .aba.ativo {
   position: relative;
-  top: 1px; /* cobre a borda inferior do menu */
+  top: 1px;
   background-color: white;
   color: var(--ouro-escuro);
   font-weight: 700;
 }
 
-/* =========================================================
-   PAINÉIS (Consultar agendamento / Cadastrar serviço)
-   ========================================================= */
 .painel {
   padding: 24px;
 }
@@ -477,7 +459,6 @@ input:checked + .horario {
   outline-offset: 1px;
 }
 
-/* Consultar agendamento */
 .busca {
   display: flex;
   align-items: flex-end;
@@ -502,7 +483,6 @@ input:checked + .horario {
 
 .botao-contorno:hover { background-color: var(--ouro-fundo); }
 
-/* Cadastrar serviço */
 .form-servico {
   display: grid;
   grid-template-columns: 2fr 1.2fr 1.2fr 1.2fr;
@@ -534,9 +514,6 @@ input:checked + .horario {
   .form-servico { grid-template-columns: 1fr; }
 }
 
-/* =========================================================
-   JAVASCRIPT: mensagens, avisos, resultado e listas
-   ========================================================= */
 [hidden] { display: none !important; }
 
 .mensagem {
@@ -586,7 +563,6 @@ input:checked + .horario {
   background-color: white;
 }
 
-/* Consultar agendamento */
 #resultado { margin-top: 20px; }
 
 .cartao-agendamento {
@@ -649,7 +625,6 @@ input:checked + .horario {
 
 .form-remarcar .botao-dourado { height: 42px; padding: 0 20px; }
 
-/* Cadastrar serviço */
 .sessao {
   margin: 0 0 16px;
   font-size: 14px;
